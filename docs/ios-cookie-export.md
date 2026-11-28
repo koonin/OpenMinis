@@ -40,6 +40,8 @@ DEVELOPER_DIR=/Library/Developer/CommandLineTools \
 
 2026-11-28 验证记录：上述三组测试全部通过，iSH arm64 库重新构建成功。隔离源码副本的 `build-for-testing` 两次均被当前 Xcode 27.2 对既有 `MemoryManagementView.swift:63` 的可用性检查阻塞（`buildLimitedAvailability` 要求 iOS 17.5，代码仅判断 iOS 17.0）。未为此改动无关界面或提高项目最低系统版本。已确认配对 iPhone 在线，但本次真机 XCTest 和安装均未完成，不能标为通过。
 
+同日安装跟进：将记忆页面的 availability 判断移到 `ToolbarItem` 的 ViewBuilder 内，保留原有最低系统版本。完整应用构建和签名校验通过，已覆盖安装到配对 iPhone 并成功启动 `com.koon.minis`，保留原 App Group 和 development 推送配置。此次安装包含 Cookie 修复和 GPT-6.2 修改；上面的真机 Cookie XCTest 尚未执行，安装成功不代表该项验收已通过。
+
 重建 iSH（旧缓存若引用已删除 SDK，先保留旧缓存并重新配置）：
 
 ```sh
