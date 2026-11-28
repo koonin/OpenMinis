@@ -13,6 +13,7 @@
 #import <Foundation/Foundation.h>
 #import "NativeOffloadUtils.h"
 #include "kernel/native_offload.h"
+#include "kernel/task.h"
 #include <unistd.h>
 
 // Swift bridge — generated header
@@ -319,6 +320,7 @@ static int browser_use_handler(int argc, char **argv,
     // the session id is process-wide and most commands name no tab.
     uint64_t invocation = [BrowserUseOffloadBridge executeWithJson:jsonStr
                                   withBase64:withBase64
+                                  fsContext:(current && current->group ? current->group->fs_context : 0)
                                   completion:^(NSDictionary *data) {
         resultDict = data;
         dispatch_semaphore_signal(sem);

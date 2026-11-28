@@ -153,12 +153,9 @@ import Foundation
     /// dictionary describing the result; the ObjC caller is responsible
     /// for serializing it to the guest's stdout.
     ///
-    /// Session resolution: reads `ISHExecutionCoordinator.mountedSessionId`
-    /// at the moment the handler fires. Because shell execution is
-    /// serialized by the coordinator actor and the mount-swap happens
-    /// synchronously before the guest command runs, this value is
-    /// guaranteed to be the session that owns the current `/var/minis/`
-    /// bind mount for the lifetime of this CLI invocation.
+    /// Session resolution uses the calling guest's fs_context, captured on its
+    /// thread before the MainActor hop. Concurrent sessions must never consult
+    /// the process-wide last-mounted session for browser state or exports.
     ///
     /// When `withBase64` is false (default), any captured screenshot is
     /// persisted to that session's `/var/minis/browser/` directory and
@@ -178,6 +175,7 @@ import Foundation
     @objc public static func execute(
         withJson json: String,
         withBase64: Bool,
+        fsContext: UInt64,
         completion: @escaping (NSDictionary) -> Void
     ) -> UInt64 {
         let bridgeStart = CFAbsoluteTimeGetCurrent()
@@ -202,15 +200,7 @@ import Foundation
 
         logger.info("[BridgeTiming] enter action=\(input.action.rawValue) tab_id=\(input.tabId.map(String.init) ?? "nil") url=\(input.url?.prefix(80) ?? "nil")")
 
-        // Resolve the owning session via the lock-protected snapshot BEFORE
-        // hopping to MainActor. Awaiting the coordinator actor here used to
-        // deadlock under shell pressure: the guest task thread sits on
-        // `dispatch_semaphore_wait`, and this task's MainActor hop has to
-        // beat every `dispatch_async(main_queue, ^{ ctx.lineCallback(line) })`
-        // coming out of ISHShellExecutor to get picked up. Reading the
-        // nonisolated snapshot synchronously avoids both the coordinator
-        // actor suspension and one MainActor ordering hop.
-        let sid = ISHExecutionCoordinator.mountedSessionIdSnapshot
+        let sid = MinisFsRouter.shared.sid(for: fsContext)
                   ?? Self.unmountedSentinel
 
         inFlightLock.lock()

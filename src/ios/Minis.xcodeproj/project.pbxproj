@@ -150,6 +150,7 @@
 		E57000001 /* BrowserUseActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E57000011 /* BrowserUseActions.swift */; };
 		E57000002 /* BrowserUseJavaScript.swift in Sources */ = {isa = PBXBuildFile; fileRef = E57000012 /* BrowserUseJavaScript.swift */; };
 		E57000003 /* BrowserUseManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E57000013 /* BrowserUseManager.swift */; };
+		C00900000000000000000001 /* GuestCookieExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = C00900000000000000000002 /* GuestCookieExport.swift */; };
 		E57000004 /* BrowserWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E57000014 /* BrowserWebView.swift */; };
 		E57000005 /* BrowserSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E57000015 /* BrowserSheetView.swift */; };
 		E57000006 /* BrowserManagementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E57000016 /* BrowserManagementView.swift */; };
@@ -864,6 +865,7 @@
 		E57000011 /* BrowserUseActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserUseActions.swift; sourceTree = "<group>"; };
 		E57000012 /* BrowserUseJavaScript.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserUseJavaScript.swift; sourceTree = "<group>"; };
 		E57000013 /* BrowserUseManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserUseManager.swift; sourceTree = "<group>"; };
+		C00900000000000000000002 /* GuestCookieExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuestCookieExport.swift; sourceTree = "<group>"; };
 		E57000014 /* BrowserWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserWebView.swift; sourceTree = "<group>"; };
 		E57000015 /* BrowserSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserSheetView.swift; sourceTree = "<group>"; };
 		E57000016 /* BrowserManagementView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserManagementView.swift; sourceTree = "<group>"; };
@@ -1913,6 +1915,7 @@
 				E57000011 /* BrowserUseActions.swift */,
 				E57000012 /* BrowserUseJavaScript.swift */,
 				E57000013 /* BrowserUseManager.swift */,
+				C00900000000000000000002 /* GuestCookieExport.swift */,
 				E57000014 /* BrowserWebView.swift */,
 				E57000015 /* BrowserSheetView.swift */,
 				E57000016 /* BrowserManagementView.swift */,
@@ -3202,6 +3205,7 @@
 				E57000001 /* BrowserUseActions.swift in Sources */,
 				E57000002 /* BrowserUseJavaScript.swift in Sources */,
 				E57000003 /* BrowserUseManager.swift in Sources */,
+				C00900000000000000000001 /* GuestCookieExport.swift in Sources */,
 				E57000004 /* BrowserWebView.swift in Sources */,
 				E57000005 /* BrowserSheetView.swift in Sources */,
 				E57000006 /* BrowserManagementView.swift in Sources */,

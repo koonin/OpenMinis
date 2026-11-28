@@ -1182,7 +1182,12 @@ final class BrowserUseManager: NSObject, ObservableObject {
 
     // MARK: - Get Cookies
 
-    private func getCookies(keywords: [String]?, fuzzy: Bool) async -> BrowserActionResult {
+    // Internal so integration tests can use an ephemeral WK store without
+    // running the normal action dispatch's persistent-cookie backup hook.
+    func getCookies(keywords: [String]?, fuzzy: Bool) async -> BrowserActionResult {
+        // Capture the owner before awaiting WebKit; never use the last-mounted
+        // session or the global rootfs as a fallback for credential exports.
+        let owningSession = sessionIdProvider?()
         guard let pageURL = webView.url else {
             return .error("No page is currently loaded")
         }
@@ -1248,16 +1253,6 @@ final class BrowserUseManager: NSObject, ObservableObject {
             return value.replacingOccurrences(of: "'", with: "'\\''")
         }
 
-        // Write env file
-        let timestamp = Int(Date().timeIntervalSince1970)
-        let safeDomain = rootDomain.replacingOccurrences(of: ".", with: "_")
-        let envFilename = "env_cookies_\(safeDomain)_\(timestamp).sh"
-        let offloadsDir = RootfsManager.shared.dataPath
-            .appendingPathComponent("var/minis/offloads", isDirectory: true)
-        try? FileManager.default.createDirectory(at: offloadsDir, withIntermediateDirectories: true)
-        let envFileURL = offloadsDir.appendingPathComponent(envFilename)
-        let envGuestPath = "/var/minis/offloads/\(envFilename)"
-
         var envLines: [String] = ["#!/bin/sh"]
         var cookieHeaderParts: [String] = []
         var varEntries: [(originalName: String, envName: String, valueLength: Int)] = []
@@ -1274,7 +1269,26 @@ final class BrowserUseManager: NSObject, ObservableObject {
         envLines.append("export BROWSER_COOKIE_HEADER='\(combinedHeader)'")
 
         let envContent = envLines.joined(separator: "\n") + "\n"
-        try? envContent.write(to: envFileURL, atomically: true, encoding: .utf8)
+        guard let sid = owningSession, !sid.isEmpty, sid != "__unmounted__",
+              sid != ".", sid != "..", !sid.contains("/"), !sid.utf8.contains(0),
+              ISHKernel.shared.isBooted,
+              let directory = MinisFsRouter.shared.hostURL(forGuest: "/var/minis/offloads", sid: sid)
+        else { return .error(GuestCookieExport.Failure.session.localizedDescription) }
+        let envGuestPath: String
+        do {
+            envGuestPath = try await GuestCookieExport.export(
+                content: Data(envContent.utf8), domain: rootDomain, directory: directory
+            ) { path, size in
+                let result = try await ISHExecutionCoordinator.shared.execute(
+                    sessionId: sid,
+                    command: GuestCookieExport.verificationCommand(path: path, size: size),
+                    timeout: 10, lineCallback: { _ in }, pidCallback: { _ in }
+                )
+                return result.exitCode == 0
+            }
+        } catch {
+            return .error((error as? GuestCookieExport.Failure ?? .visibility).localizedDescription)
+        }
 
         // Build response (no raw values)
         var lines: [String] = []

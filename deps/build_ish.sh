@@ -438,6 +438,14 @@ main() {
 
     check_prerequisites
     init_submodules
+    # Keep narrowly scoped app integration fixes reproducible without moving
+    # the upstream submodule pin. Fail on drift; never silently skip a patch.
+    local cookie_patch="$SCRIPT_DIR/patches/ish-hook-file-permissions.patch"
+    if patch -d "$ISH_DIR" -p1 -s -f --dry-run < "$cookie_patch"; then
+        patch -d "$ISH_DIR" -p1 -s -f < "$cookie_patch"
+    elif ! patch -d "$ISH_DIR" -p1 -s -f -R --dry-run < "$cookie_patch"; then
+        log_error "iSH file permission patch does not match this checkout"
+    fi
     setup_cross_compile
     build_ish
     copy_outputs

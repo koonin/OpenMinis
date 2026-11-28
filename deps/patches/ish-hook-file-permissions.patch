@@ -1,0 +1,61 @@
+--- a/fs/fake.c
++++ b/fs/fake.c
+@@ -779,9 +779,8 @@
+         fake_stat->inode = (ino_t)host_stat.st_ino;
+         fake_stat->nlink = host_stat.st_nlink;
+         fake_stat->blksize = host_stat.st_blksize;
+-        /* Pick a sensible mode: keep host's S_IFMT, default to 0644/0755. */
+-        mode_t_ type = host_stat.st_mode & S_IFMT;
+-        fake_stat->mode = type | (S_ISDIR(host_stat.st_mode) ? 0755 : 0644);
++        /* Per-session files use host permissions, including private exports. */
++        fake_stat->mode = host_stat.st_mode & (S_IFMT | 0777);
+         fake_stat->uid = 0;
+         fake_stat->gid = 0;
+         fake_stat->size = host_stat.st_size;
+@@ -857,6 +856,21 @@
+     int err = realfs.fstat(fd, fake_stat);
+     if (err < 0)
+         return err;
++    /* Hook-routed files have no meta.db row. Check the route BEFORE looking
++     * up the host inode in the global DB: it may equal an unrelated fake inode.
++     * realfs.fstat already supplied the host mode (e.g. a cookie export's 0600). */
++    char fd_path[MAX_PATH];
++    if (realfs_getpath(fd, fd_path) == 0) {
++        char host_chk[PATH_MAX];
++        bool via_hook = false;
++        if (bind_mount_translate_path_ex(fd_path, host_chk, sizeof(host_chk), &via_hook) && via_hook) {
++            fake_stat->mode &= S_IFMT | 0777;
++            fake_stat->uid = 0;
++            fake_stat->gid = 0;
++            fake_stat->rdev = 0;
++            return 0;
++        }
++    }
+     // [T-ish-exec-fewer-meta-txns] The row fakefs_open read a moment ago,
+     // consumed once (see struct fd).
+     if (fd->fake_open_stat.valid) {
+@@ -872,24 +886,6 @@
+     struct ish_stat ishstat;
+     if (!inode_read_stat_if_exist(fs, fd->fake_inode, &ishstat)) {
+         db_rollback(fs);
+-        /* meta.db row missing. If the fd's path resolves through the
+-         * path-translate hook, the missing row is by design (hook-routed
+-         * paths bypass meta.db, see fakefs_open). Trust the realfs.fstat
+-         * result and synthesize sensible mode bits. Otherwise propagate the
+-         * ENOENT so unrelated bugs aren't masked. */
+-        char fd_path[MAX_PATH];
+-        if (realfs_getpath(fd, fd_path) == 0) {
+-            char host_chk[PATH_MAX];
+-            bool via_hook = false;
+-            if (bind_mount_translate_path_ex(fd_path, host_chk, sizeof(host_chk), &via_hook) && via_hook) {
+-                mode_t_ type = fake_stat->mode & S_IFMT;
+-                fake_stat->mode = type | (S_ISDIR(fake_stat->mode) ? 0755 : 0644);
+-                fake_stat->uid = 0;
+-                fake_stat->gid = 0;
+-                fake_stat->rdev = 0;
+-                return 0;
+-            }
+-        }
+         return _ENOENT;
+     }
+     db_commit(fs);
