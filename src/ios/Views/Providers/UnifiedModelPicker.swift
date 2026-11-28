@@ -333,7 +333,7 @@ struct UnifiedModelPicker: View {
     private var candidateEntries: [ModelEntry] {
         let prefs = config.effectivePreferModality
         var pool = store.modelEntries.filter { entry in
-            guard !entry.isHidden else { return false }
+            guard entry.isVisibleInPicker else { return false }
             guard store.instance(for: entry.providerInstanceId)?.isEnabled == true else { return false }
             guard let prefs, !prefs.isEmpty else { return true }
             return matchesPreference(entry.model.capabilities.supportedModalities, prefs: prefs)

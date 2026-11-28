@@ -89,9 +89,11 @@ private func makeStreamingSession() -> URLSession {
 ///   - OAuth (Codex): Responses API at chatgpt.com/backend-api/codex/responses
 final class OpenAIProvider: LLMProvider {
     // Compatibility baseline for the Codex OAuth protocol adapter. Keep both
-    // discovery and inference in sync. 0.162.0 is the installed official client's
-    // observed GPT-6.1 Sol discovery version (not a claimed minimum version).
-    static let codexClientVersion = "0.162.0"
+    // discovery and inference in sync. GPT-6.2 Sol and Astra declare a minimum
+    // client version of 0.166.0 in OpenAI's Codex model catalog:
+    // https://github.com/openai/codex/blob/main/codex-rs/models-manager/models.json
+    // Checked 2026-11-18. Refreshing with the old 0.162.0 does not meet that floor.
+    static let codexClientVersion = "0.166.0"
 
     static func applyCodexClientHeaders(to request: inout URLRequest) {
         request.setValue(codexClientVersion, forHTTPHeaderField: "Version")

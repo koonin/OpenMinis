@@ -210,6 +210,8 @@ struct ModelEntry: Identifiable, Codable, Hashable {
     /// It is dropped on encode for exactly that reason — see `encode(to:)`.
     var absentSince: Date?
 
+    var isVisibleInPicker: Bool { !isHidden && !isUnavailableFromProvider }
+
     /// True while the provider is not currently listing this model.
     var isUnavailableFromProvider: Bool { absentSince != nil }
 

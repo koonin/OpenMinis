@@ -302,8 +302,8 @@ if api.isEmpty {
     // highest requirement wins.
     let versionLine = provider.components(separatedBy: "\n").first { $0.contains("static let codexClientVersion =") } ?? ""
     let version = versionLine.components(separatedBy: "\"").dropFirst().first ?? ""
-    check("client version clears the 0.155.0 floor",
-          version.compare("0.155.0", options: .numeric) != .orderedAscending)
+    check("client version clears GPT-6.2's 0.166.0 floor",
+          !version.isEmpty && version.compare("0.166.0", options: .numeric) != .orderedAscending)
 
     // [4c] drift guards — the tier ladder's SHAPE, not just its helpers.
     check("tier 1 returns the UNION, not the raw discovered list",

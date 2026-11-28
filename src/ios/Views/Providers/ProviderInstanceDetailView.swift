@@ -821,7 +821,7 @@ struct ProviderInstanceDetailView: View {
 
     @ViewBuilder
     private func modelListSection(_ instance: ProviderInstance) -> some View {
-        let entries = store.entries(for: instance.id)
+        let entries = store.entries(for: instance.id).filter { !$0.isUnavailableFromProvider }
 
         if entries.isEmpty {
             VStack(spacing: 8) {
@@ -850,7 +850,7 @@ struct ProviderInstanceDetailView: View {
                 HStack(spacing: 5) {
                     Text(entry.model.displayName)
                         .font(.subheadline)
-                        .foregroundStyle(isHidden || entry.isUnavailableFromProvider ? .secondary : .primary)
+                        .foregroundStyle(isHidden ? .secondary : .primary)
                     modalityIcons(for: entry.model)
                 }
                 HStack(spacing: 4) {
@@ -859,15 +859,6 @@ struct ProviderInstanceDetailView: View {
                         .foregroundStyle(.tertiary)
                     if entry.isCustom {
                         Text("Custom")
-                            .font(.caption2.weight(.medium))
-                            .foregroundStyle(.orange)
-                    }
-                    // [T-model-absence-grace] The provider stopped listing this
-                    // model. The entry (and its overrides) is kept for the grace
-                    // window, so say why it is greyed out instead of letting it
-                    // look normal — or, as before, letting it silently vanish.
-                    if entry.isUnavailableFromProvider {
-                        Text("Not listed by provider")
                             .font(.caption2.weight(.medium))
                             .foregroundStyle(.orange)
                     }

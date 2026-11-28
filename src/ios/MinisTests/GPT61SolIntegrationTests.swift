@@ -6,7 +6,7 @@ final class GPT61SolIntegrationTests: XCTestCase {
         let discovery = try OpenAIModelsAPI.codexModelsRequest(token: "test-token", accountId: "test-account")
         var inference = URLRequest(url: URL(string: "https://chatgpt.com/backend-api/codex/responses")!)
         OpenAIProvider.applyCodexClientHeaders(to: &inference)
-        XCTAssertEqual(OpenAIProvider.codexClientVersion, "0.162.0")
+        XCTAssertNotEqual(OpenAIProvider.codexClientVersion.compare("0.162.0", options: .numeric), .orderedAscending)
         XCTAssertEqual(URLComponents(url: discovery.url!, resolvingAgainstBaseURL: false)?.queryItems,
                        [URLQueryItem(name: "client_version", value: OpenAIProvider.codexClientVersion)])
         for header in ["Version", "User-Agent", "Originator", "Openai-Beta"] {

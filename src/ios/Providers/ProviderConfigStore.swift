@@ -1511,7 +1511,7 @@ final class ProviderConfigStore: ObservableObject {
     /// are custom/local/relay entries, so they must stay visible.
     func visibleEntries(for instanceId: String) -> [ModelEntry] {
         Self.sortedByReleaseRank(
-            config.modelEntries.filter { $0.providerInstanceId == instanceId && !$0.isHidden })
+            config.modelEntries.filter { $0.providerInstanceId == instanceId && $0.isVisibleInPicker })
     }
 
     /// [T-model-release-ranking] Release-rank sort that ranks each entry ONCE
